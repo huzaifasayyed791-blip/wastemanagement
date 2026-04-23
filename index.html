@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Waste Management System | EcoClean</title>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f7f0;
+            color: #1e2f2a;
+            line-height: 1.5;
+        }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #ddebe0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #2e7d32; border-radius: 10px; }
+
+        /* header */
+        .header {
+            background: #0a3b2f;
+            color: white;
+            padding: 18px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo i {
+            font-size: 2rem;
+            color: #a5d6a7;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .logo span {
+            background: #2e7a5c;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            margin-left: 8px;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #e0f2e9;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .nav-btn.active {
+            background: #2e7d5e;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .nav-btn:hover {
+            background: #1f5e48;
+            color: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 32px 28px;
+        }
+
+        /* Hero / waste categories */
+        .categories-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            justify-content: center;
+            margin: 40px 0 30px;
+        }
+        .cat-card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px 20px;
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            border-bottom: 4px solid #4caf50;
+        }
+        .cat-card i {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+        }
+        .cat-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .cat-card p {
+            font-size: 0.85rem;
+            color: #4a5e55;
+        }
+        .wet { border-bottom-color: #2196f3; }
+        .dry { border-bottom-color: #ff9800; }
+        .ewaste { border-bottom-color: #9c27b0; }
+
+        /* Forms & cards */
+        .complaint-form, .admin-panel, .analytics-panel {
+            background: white;
+            border-radius: 40px;
+            padding: 32px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+        h2 {
+            font-size: 1.8rem;
+            color: #0a3b2f;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #1e3a2f;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #cfe3d8;
+            border-radius: 28px;
+            font-family: inherit;
+            background: #fefef9;
+            transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46,125,50,0.2);
+        }
+        .btn-primary {
+            background: #1e6b3b;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            background: #0f532e;
+            transform: translateY(-2px);
+        }
+        .complaint-list {
+            margin-top: 20px;
+        }
+        .complaint-item {
+            background: #f9fef7;
+            border-radius: 28px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+            border-left: 8px solid #ff9800;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-left: 12px;
+        }
+        .status-pending { background: #fff3e0; color: #e65100; }
+        .status-progress { background: #e3f2fd; color: #1565c0; }
+        .status-completed { background: #e8f5e9; color: #2e7d32; }
+        .select-status {
+            padding: 6px 12px;
+            border-radius: 30px;
+            margin-left: 16px;
+            font-size: 0.8rem;
+        }
+        .chart-container {
+            max-width: 500px;
+            margin: 20px auto;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .toast {
+            visibility: hidden;
+            background: #1e3a2f;
+            color: white;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px;
+            border-radius: 50px;
+            z-index: 1000;
+            font-weight: 500;
+        }
+        .toast.show {
+            visibility: visible;
+            animation: fade 2.5s;
+        }
+        @keyframes fade {
+            0% { opacity: 0; bottom: 0; }
+            20% { opacity: 1; bottom: 30px; }
+            80% { opacity: 1; bottom: 30px; }
+            100% { opacity: 0; bottom: 0; }
+        }
+        footer {
+            text-align: center;
+            padding: 28px;
+            background: #0a2f24;
+            color: #bdd9ce;
+            margin-top: 20px;
+        }
+        @media (max-width: 700px) {
+            .header { flex-direction: column; gap: 12px; }
+            .container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">
+        <i class="fas fa-dumpster-fire"></i>
+        <h1>SmartWaste<span>EcoClean</span></h1>
+    </div>
+    <div class="nav-buttons">
+        <button class="nav-btn active" data-section="user">📢 Report Complaint</button>
+        <button class="nav-btn" data-section="admin">👨‍💼 Admin Dashboard</button>
+        <button class="nav-btn" data-section="analytics">📊 Analytics & Reports</button>
+    </div>
+</div>
+
+<div class="container" id="appContainer">
+    <!-- USER SECTION (default visible) -->
+    <div id="userSection">
+        <!-- Waste categories as per project -->
+        <div class="categories-grid">
+            <div class="cat-card wet">
+                <i class="fas fa-apple-alt" style="color:#2196f3;"></i>
+                <h3>Wet Waste</h3>
+                <p>Biodegradable: food scraps, vegetable peels, garden waste. Can be composted into organic fertilizer.</p>
+            </div>
+            <div class="cat-card dry">
+                <i class="fas fa-box-open" style="color:#ff9800;"></i>
+                <h3>Dry Waste</h3>
+                <p>Plastic, paper, glass, metal, packaging. Recyclable & reusable materials.</p>
+            </div>
+            <div class="cat-card ewaste">
+                <i class="fas fa-mobile-alt" style="color:#9c27b0;"></i>
+                <h3>E-Waste</h3>
+                <p>Old phones, computers, batteries. Requires special handling to prevent environmental harm.</p>
+            </div>
+        </div>
+
+        <div class="complaint-form">
+            <h2><i class="fas fa-flag-checkered"></i> Report Waste Issue</h2>
+            <form id="complaintForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="userName" placeholder="Sayyed Huzaifa" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="userEmail" placeholder="citizen@example.com" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Waste Category *</label>
+                        <select id="wasteCategory" required>
+                            <option value="">Select</option>
+                            <option>Wet Waste (Biodegradable)</option>
+                            <option>Dry Waste (Recyclable)</option>
+                            <option>E-Waste (Electronic)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location / Address *</label>
+                        <input type="text" id="location" placeholder="Street, area, landmark" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea id="description" rows="3" placeholder="Describe the issue (overflowing, illegal dumping, missed collection...)" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Submit Complaint</button>
+            </form>
+        </div>
+        <div style="text-align: center; font-size: 0.8rem; color: #4c6a5f;">
+            <i class="fas fa-shield-alt"></i> Your report will be sent to municipal authorities. Track status via admin dashboard.
+        </div>
+    </div>
+
+    <!-- ADMIN SECTION (hidden by default) -->
+    <div id="adminSection" style="display: none;">
+        <div class="admin-panel">
+            <h2><i class="fas fa-tasks"></i> Admin Dashboard — Manage Complaints</h2>
+            <div id="complaintListAdmin" class="complaint-list">
+                <!-- dynamic complaints will appear here -->
+                <div style="text-align: center; padding: 30px;">Loading complaints...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANALYTICS SECTION (reports & chart) -->
+    <div id="analyticsSection" style="display: none;">
+        <div class="analytics-panel">
+            <h2><i class="fas fa-chart-pie"></i> Waste Reports & Analytics</h2>
+            <div class="chart-container">
+                <canvas id="statusChart" width="400" height="400"></canvas>
+            </div>
+            <div class="flex-between" style="margin-top: 20px; gap: 16px; flex-wrap: wrap;">
+                <div style="background:#eff7ec; padding: 16px; border-radius: 28px; flex:1;">
+                    <h4><i class="fas fa-trash"></i> Total Complaints</h4>
+                    <p style="font-size: 2rem; font-weight: 800;" id="totalComplaintsStat">0</p>
+                </div>
+                <div style="background:#eff7ec; padding: 16px; border-radius: 28px; flex:1;">
+                    <h4><i class="fas fa-check-circle"></i> Resolved Rate</h4>
+                    <p style="font-size: 2rem; font-weight: 800;" id="resolvedRate">0%</p>
+                </div>
+                <div style="background:#eff7ec; padding: 16px; border-radius: 28px; flex:1;">
+                    <h4><i class="fas fa-chart-line"></i> Avg. Response</h4>
+                    <p style="font-size: 2rem; font-weight: 800;" id="avgResponse">~2.5h</p>
+                </div>
+            </div>
+            <p style="margin-top: 24px; font-style: italic; background:#f0f7ec; padding: 16px; border-radius: 28px;">
+                <i class="fas fa-chart-simple"></i> Data insights help optimize collection routes and resource allocation.
+            </p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p><i class="fas fa-leaf"></i> Smart Waste Management System — Promoting Cleaner & Smarter Cities | BSc(CA) Project 2026-27</p>
+    <p style="margin-top: 8px;">© Pravara Medical Trust's Arts, Commerce & Science College, Shevgaon</p>
+</footer>
+
+<div id="toastMsg" class="toast">Action completed</div>
+
+<script>
+    // ---------- DATA STORAGE (LocalStorage based) ----------
+    let complaints = [];   // array of complaint objects
+
+    // Load initial demo data / seed
+    function loadInitialData() {
+        const stored = localStorage.getItem("swms_complaints");
+        if (stored) {
+            complaints = JSON.parse(stored);
+        } else {
+            // seed demo complaints as per project requirement
+            complaints = [
+                {
+                    id: "CMP101",
+                    name: "Sayyed Huzaifa",
+                    email: "huzaifa@example.com",
+                    category: "Wet Waste (Biodegradable)",
+                    location: "Main Street, Shevgaon",
+                    description: "Overflowing wet waste bin near bus stand, foul odor.",
+                    status: "Pending",
+                    date: new Date(Date.now() - 86400000).toISOString()
+                },
+                {
+                    id: "CMP102",
+                    name: "Ketan Jadhav",
+                    email: "ketan@example.com",
+                    category: "Dry Waste (Recyclable)",
+                    location: "Gandhi Chowk",
+                    description: "Plastic waste scattered, not collected since 3 days.",
+                    status: "In Progress",
+                    date: new Date(Date.now() - 172800000).toISOString()
+                },
+                {
+                    id: "CMP103",
+                    name: "Arman Pathan",
+                    email: "arman@example.com",
+                    category: "E-Waste (Electronic)",
+                    location: "Digital Nagar",
+                    description: "Old electronics dumped near park, need proper disposal.",
+                    status: "Completed",
+                    date: new Date(Date.now() - 259200000).toISOString()
+                }
+            ];
+            saveToLocal();
+        }
+        renderAdminComplaints();
+        updateAnalytics();
+    }
+
+    function saveToLocal() {
+        localStorage.setItem("swms_complaints", JSON.stringify(complaints));
+    }
+
+    // Generate unique ID
+    function generateId() {
+        return "CMP" + Date.now() + Math.floor(Math.random() * 1000);
+    }
+
+    // Add new complaint (User side)
+    function addComplaint(complaintData) {
+        const newComplaint = {
+            id: generateId(),
+            name: complaintData.name,
+            email: complaintData.email,
+            category: complaintData.category,
+            location: complaintData.location,
+            description: complaintData.description,
+            status: "Pending",   // initial status
+            date: new Date().toISOString()
+        };
+        complaints.unshift(newComplaint);  // newest first
+        saveToLocal();
+        renderAdminComplaints();
+        updateAnalytics();
+        showToast("✅ Complaint registered successfully! Track via Admin Dashboard.");
+    }
+
+    // Update status
+    function updateComplaintStatus(complaintId, newStatus) {
+        const index = complaints.findIndex(c => c.id === complaintId);
+        if (index !== -1) {
+            complaints[index].status = newStatus;
+            saveToLocal();
+            renderAdminComplaints();
+            updateAnalytics();
+            showToast(`Status updated to ${newStatus}`);
+        }
+    }
+
+    // Render admin complaint list with dropdowns
+    function renderAdminComplaints() {
+        const container = document.getElementById("complaintListAdmin");
+        if (!container) return;
+        if (complaints.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:40px;">✨ No complaints yet. Citizens can submit issues from report section.</div>`;
+            return;
+        }
+        let html = "";
+        complaints.forEach(comp => {
+            let statusClass = "";
+            if (comp.status === "Pending") statusClass = "status-pending";
+            else if (comp.status === "In Progress") statusClass = "status-progress";
+            else statusClass = "status-completed";
+            
+            const formattedDate = new Date(comp.date).toLocaleString();
+            html += `
+                <div class="complaint-item" data-id="${comp.id}">
+                    <div class="flex-between" style="margin-bottom: 12px;">
+                        <div>
+                            <strong><i class="fas fa-hashtag"></i> ${comp.id}</strong>
+                            <span class="status-badge ${statusClass}">${comp.status}</span>
+                        </div>
+                        <small><i class="far fa-calendar-alt"></i> ${formattedDate}</small>
+                    </div>
+                    <div><strong>👤 ${escapeHtml(comp.name)}</strong> (${escapeHtml(comp.email)})</div>
+                    <div><i class="fas fa-tag"></i> <strong>${escapeHtml(comp.category)}</strong> | 📍 ${escapeHtml(comp.location)}</div>
+                    <div style="background:#f2f6ef; padding: 8px 12px; border-radius: 20px; margin: 10px 0;">📝 ${escapeHtml(comp.description)}</div>
+                    <div class="flex-between">
+                        <span><i class="fas fa-edit"></i> Update Status:</span>
+                        <select class="select-status" data-id="${comp.id}">
+                            <option value="Pending" ${comp.status === "Pending" ? "selected" : ""}>Pending</option>
+                            <option value="In Progress" ${comp.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                            <option value="Completed" ${comp.status === "Completed" ? "selected" : ""}>Completed</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        // attach event listeners to dropdowns
+        document.querySelectorAll(".select-status").forEach(select => {
+            select.addEventListener("change", (e) => {
+                const compId = select.getAttribute("data-id");
+                const newStatus = select.value;
+                updateComplaintStatus(compId, newStatus);
+            });
+        });
+    }
+
+    // simple escape
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Analytics + Chart rendering
+    let chartInstance = null;
+    function updateAnalytics() {
+        const total = complaints.length;
+        const pending = complaints.filter(c => c.status === "Pending").length;
+        const inProgress = complaints.filter(c => c.status === "In Progress").length;
+        const completed = complaints.filter(c => c.status === "Completed").length;
+        document.getElementById("totalComplaintsStat").innerText = total;
+        const resolvedRate = total === 0 ? 0 : Math.round((completed / total) * 100);
+        document.getElementById("resolvedRate").innerText = `${resolvedRate}%`;
+        
+        // dynamic avg response (simulated based on completed vs created)
+        if (completed > 0) {
+            document.getElementById("avgResponse").innerHTML = "~1.8h";
+        } else {
+            document.getElementById("avgResponse").innerHTML = "--";
+        }
+        
+        const ctx = document.getElementById("statusChart")?.getContext("2d");
+        if (ctx) {
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Completed'],
+                    datasets: [{
+                        data: [pending, inProgress, completed],
+                        backgroundColor: ['#ff9800', '#2196f3', '#4caf50'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        title: { display: true, text: 'Complaint Status Distribution' }
+                    }
+                }
+            });
+        }
+    }
+
+    // UI Section switching (user/admin/analytics)
+    let currentSection = "user";
+    function switchSection(section) {
+        currentSection = section;
+        document.getElementById("userSection").style.display = section === "user" ? "block" : "none";
+        document.getElementById("adminSection").style.display = section === "admin" ? "block" : "none";
+        document.getElementById("analyticsSection").style.display = section === "analytics" ? "block" : "none";
+        
+        // update active nav buttons
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            const btnSection = btn.getAttribute("data-section");
+            if (btnSection === section) btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+        
+        if (section === "admin") {
+            renderAdminComplaints();
+        }
+        if (section === "analytics") {
+            updateAnalytics();
+        }
+    }
+    
+    // Toast helper
+    function showToast(msg) {
+        const toast = document.getElementById("toastMsg");
+        toast.innerText = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // Handle Complaint Form Submission
+    function handleComplaintSubmit(e) {
+        e.preventDefault();
+        const name = document.getElementById("userName").value.trim();
+        const email = document.getElementById("userEmail").value.trim();
+        const category = document.getElementById("wasteCategory").value;
+        const location = document.getElementById("location").value.trim();
+        const description = document.getElementById("description").value.trim();
+        
+        if (!name || !email || !category || !location || !description) {
+            showToast("⚠️ Please fill all required fields.");
+            return;
+        }
+        if (!email.includes("@")) {
+            showToast("Please enter valid email.");
+            return;
+        }
+        // add complaint
+        addComplaint({ name, email, category, location, description });
+        // reset form
+        document.getElementById("complaintForm").reset();
+        // optional: switch to admin? but stay user friendly.
+        setTimeout(() => {
+            if(confirm("Complaint registered! Do you want to view admin dashboard?")){
+                switchSection("admin");
+            }
+        }, 200);
+    }
+    
+    // Navigation listeners
+    function bindEvents() {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const section = btn.getAttribute("data-section");
+                if (section === "user") switchSection("user");
+                else if (section === "admin") switchSection("admin");
+                else if (section === "analytics") switchSection("analytics");
+            });
+        });
+        document.getElementById("complaintForm").addEventListener("submit", handleComplaintSubmit);
+    }
+
+    // Additional: realtime visitor friendly (show some intro)
+    function init() {
+        loadInitialData();
+        bindEvents();
+        // set default visible correct
+        switchSection("user");
+        // update tooltips for waste categories already shown
+    }
+    
+    init();
+</script>
+</body>
+</html>
